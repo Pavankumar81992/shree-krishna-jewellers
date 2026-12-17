@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import products from "../data/Products";
 
 const categories = [
@@ -14,48 +15,83 @@ const categories = [
 ];
 
 function Categories() {
-    const [selectedCategory, setSelectedCategory] = useState("Pearl Sets");
+
+    // Read the category from the URL
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const [selectedCategory, setSelectedCategory] = useState(() => {
+        const categoryFromURL = searchParams.get("category");
+
+        return categories.includes(categoryFromURL)
+            ? categoryFromURL
+            : "Pearl Sets";
+    });
+
     const [selectedProduct, setSelectedProduct] = useState(null);
 
+    // Update the selected category whenever the URL changes
+    useEffect(() => {
+        const categoryFromURL = searchParams.get("category");
+
+        if (categories.includes(categoryFromURL)) {
+            setSelectedCategory(categoryFromURL);
+        } else if (!categoryFromURL) {
+            setSelectedCategory("Pearl Sets");
+        }
+
+        // Scroll to the top when opening a category link
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+}, [searchParams]);
+
+    // Filter products based on selected category
     const filteredProducts = products.filter(
         (product) => product.category === selectedCategory
     );
 
-    // Replace this with the shop owner's WhatsApp number.
+    // WhatsApp number
+    const whatsappNumber = "91XXXXXXXXXX";
 
-    const whatsappNumber = "91XXXXXXXXXX"; // Replace with owner's number
+    // WhatsApp enquiry function
+    const sendEnquiry = (product) => {
 
-const sendEnquiry = (product) => {
-    const productImage = product.image.startsWith("http")
-        ? product.image
-        : `${window.location.origin}${product.image}`;
+        const productImage = product.image.startsWith("http")
+            ? product.image
+            : `${window.location.origin}${product.image}`;
 
-            const message = `Hello Shree Krishna Jewellers,
+        const message = `Hello Shree Krishna Jewellers,
 
-        I am interested in this jewellery design.
+I am interested in this jewellery design.
 
-        Product: ${product.name}
-        Category: ${product.category}
+Product: ${product.name}
+Category: ${product.category}
 
-        Product Image:
-        ${productImage}
+Product Image:
+${productImage}
 
-        Please share the price, availability and complete details.
+Please share the price, availability and complete details.
 
-        Thank you.`;
+Thank you.`;
 
-            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+        const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-            window.open(whatsappURL, "_blank");
-        };
+        window.open(whatsappURL, "_blank");
+    };
 
     return (
         <section className="category-page">
 
+            {/* CATEGORY BANNER */}
+
             <div className="category-banner">
                 <p>EXPLORE OUR COLLECTION</p>
                 <h1>Jewellery Categories</h1>
-                <span>Discover beautiful designs for every occasion.</span>
+                <span>
+                    Discover beautiful designs for every occasion.
+                </span>
             </div>
 
             <div className="container-fluid category-layout">
@@ -63,13 +99,16 @@ const sendEnquiry = (product) => {
                 {/* LEFT CATEGORY SIDEBAR */}
 
                 <aside className="category-sidebar">
+
                     <div className="sidebar-heading">
                         <span>OUR COLLECTION</span>
                         <h3>Categories</h3>
                     </div>
 
                     <div className="category-list">
+
                         {categories.map((category) => (
+
                             <button
                                 key={category}
                                 className={
@@ -79,14 +118,18 @@ const sendEnquiry = (product) => {
                                 }
                                 onClick={() => {
                                     setSelectedCategory(category);
+                                    setSearchParams({ category });
                                     setSelectedProduct(null);
                                 }}
                             >
                                 <span>{category}</span>
                                 <span className="category-arrow">→</span>
                             </button>
+
                         ))}
+
                     </div>
+
                 </aside>
 
                 {/* RIGHT PRODUCT DISPLAY */}
@@ -94,6 +137,7 @@ const sendEnquiry = (product) => {
                 <main className="category-products">
 
                     <div className="products-heading">
+
                         <div>
                             <p>OUR DESIGNS</p>
                             <h2>{selectedCategory}</h2>
@@ -102,27 +146,38 @@ const sendEnquiry = (product) => {
                         <span>
                             {filteredProducts.length} Designs
                         </span>
+
                     </div>
 
                     {filteredProducts.length > 0 ? (
+
                         <div className="category-product-grid">
 
                             {filteredProducts.map((product) => (
-                                <div className="category-product-card" key={product.id}>
+
+                                <div
+                                    className="category-product-card"
+                                    key={product.id}
+                                >
 
                                     <div className="category-product-image">
+
                                         <img
                                             src={product.image}
                                             alt={product.name}
                                         />
+
                                     </div>
 
                                     <div className="category-product-info">
+
                                         <h3>{product.name}</h3>
 
                                         <button
                                             className="details-btn"
-                                            onClick={() => setSelectedProduct(product)}
+                                            onClick={() =>
+                                                setSelectedProduct(product)
+                                            }
                                         >
                                             View Details →
                                         </button>
@@ -133,36 +188,46 @@ const sendEnquiry = (product) => {
                                         >
                                             Enquire on WhatsApp
                                         </button>
+
                                     </div>
 
                                 </div>
+
                             ))}
 
                         </div>
+
                     ) : (
+
                         <div className="empty-category">
                             <h3>New Designs Coming Soon</h3>
+
                             <p>
                                 We are updating this collection.
                                 Please contact us on WhatsApp for enquiries.
                             </p>
                         </div>
+
                     )}
 
                 </main>
+
             </div>
 
             {/* PRODUCT DETAILS MODAL */}
 
             {selectedProduct && (
+
                 <div
                     className="product-modal-overlay"
                     onClick={() => setSelectedProduct(null)}
                 >
+
                     <div
                         className="product-modal"
                         onClick={(event) => event.stopPropagation()}
                     >
+
                         <button
                             className="modal-close"
                             onClick={() => setSelectedProduct(null)}
@@ -176,6 +241,7 @@ const sendEnquiry = (product) => {
                         />
 
                         <div className="modal-content">
+
                             <p>SHREE KRISHNA JEWELLERS</p>
 
                             <h2>{selectedProduct.name}</h2>
@@ -194,9 +260,13 @@ const sendEnquiry = (product) => {
                             >
                                 Enquire on WhatsApp
                             </button>
+
                         </div>
+
                     </div>
+
                 </div>
+
             )}
 
         </section>

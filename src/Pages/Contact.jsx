@@ -5,7 +5,7 @@ function Contact() {
     const [message, setMessage] = useState("");
 
     // Shree Krishna Jewellers WhatsApp number
-    const whatsappNumber = "919346366891";
+   const whatsappNumber = "91XXXXXXXXXX";
 
     // Shop address
     const shopAddress =
